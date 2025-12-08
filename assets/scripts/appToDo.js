@@ -1,31 +1,17 @@
 // se in index.html importo prima l'altro file JS
 // qui avrò accesso alle variabili dell'altro file
-const showPokemonButton = document.getElementById("show-pokemon");
 const pokedex = document.getElementById("pokemon-container");
 const typesContainer = document.getElementById("pokemon-types");
 
 // variabile per tenere traccia del tipo selezionato
 let selectedType = null;
 
-// una funzione che prende in input la stringa con i tipi e ci ritorna
-// una stringa con lo style del border e del box shadow
-function cardBorder(types) {
-  // divido la stringa dei tipi creando un array con 1 o 2 elementi (in base al pokemon)
-  const typesArray = types.split(", ");
-  let styling = `border-color: var(--${typesArray[0]}); `;
-  if (typesArray[1]) {
-    styling =
-      styling + `box-shadow: inset 0px 0px 0px 4px var(--${typesArray[1]});`;
-  }
-  return styling;
-}
-
 // funzione per creare i badge dei tipi
 function createTypeBadges(types) {
   const typesArray = types.split(", ");
-  let badgesHTML = '<div class="pokemon-types">';
+  let badgesHTML = '<div class="flex gap-1 flex-wrap justify-center">';
   for (const type of typesArray) {
-    badgesHTML += `<span class="type-badge" style="background-color: var(--${type})">${type}</span>`;
+    badgesHTML += `<span class="w-16 py-1 border border-black/20 rounded-md text-[0.65rem] uppercase tracking-wider font-normal text-white text-center" style="background-color: var(--${type})">${type}</span>`;
   }
   badgesHTML += "</div>";
   return badgesHTML;
@@ -33,9 +19,13 @@ function createTypeBadges(types) {
 
 // creiamo una funzione che ci torni una stringa con dell'HTML
 function createPokemonCard(data) {
-  return `<div class="card">
-        <img src="${data.image}"/>
-        <span class="pokemon-name">${data.name}</span>
+  return `<div class="bg-gradient-to-b from-white from-50% to-[#EFEFEF] to-50% rounded-2xl p-4 lg:p-5 xl:p-6 flex flex-col items-center relative transition-all duration-200 shadow-md hover:-translate-y-1 hover:shadow-lg group">
+        <img src="${
+          data.image
+        }" class="w-20 h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 xl:w-32 xl:h-32 object-contain transition-transform duration-200 group-hover:scale-110"/>
+        <span class="font-['Roboto',sans-serif] text-sm md:text-base lg:text-lg text-[#333] mt-2 mb-1 capitalize font-medium">${
+          data.name
+        }</span>
         ${createTypeBadges(data.type)}
     </div>`;
 }
@@ -77,10 +67,10 @@ function getAllPokemonTypes() {
 // funzione per creare i bottoni dei tipi
 function createTypeButtons() {
   const types = getAllPokemonTypes();
-  let buttonsHTML = `<button class="type-button type-button--all active" data-type="all">All</button>`;
+  let buttonsHTML = `<button class="type-button w-24 py-1 rounded-md cursor-pointer font-['Roboto',sans-serif] font-normal uppercase tracking-wide transition-all duration-200 text-sm text-white bg-gray-500 hover:opacity-100 hover:scale-105 border border-black/20" data-type="all">All</button>`;
 
   for (const type of types) {
-    buttonsHTML += `<button class="type-button" data-type="${type}" style="background-color: var(--${type})">${type}</button>`;
+    buttonsHTML += `<button class="type-button w-24 py-1 rounded-md cursor-pointer font-['Roboto',sans-serif] font-normal uppercase tracking-wide transition-all duration-200 text-sm opacity-70 hover:opacity-100 hover:scale-105 text-white border border-black/20" data-type="${type}" style="background-color: var(--${type})">${type}</button>`;
   }
 
   typesContainer.innerHTML = buttonsHTML;
@@ -96,12 +86,16 @@ function createTypeButtons() {
 function handleTypeFilter(event) {
   const clickedType = event.target.dataset.type;
 
-  // rimuovi la classe active da tutti i bottoni
+  // rimuovi lo stile active da tutti i bottoni
   const allButtons = typesContainer.querySelectorAll(".type-button");
-  allButtons.forEach((btn) => btn.classList.remove("active"));
+  allButtons.forEach((btn) => {
+    btn.style.opacity = "0.7";
+    btn.style.transform = "scale(1)";
+  });
 
-  // aggiungi la classe active al bottone cliccato
-  event.target.classList.add("active");
+  // aggiungi lo stile active al bottone cliccato
+  event.target.style.opacity = "1";
+  event.target.style.transform = "scale(1.05)";
 
   // aggiorna il tipo selezionato e mostra i pokemon filtrati
   if (clickedType === "all") {
@@ -116,6 +110,5 @@ function handleTypeFilter(event) {
 // inizializza i bottoni dei tipi all'avvio
 createTypeButtons();
 
-showPokemonButton.addEventListener("click", () =>
-  displayPokemons(selectedType)
-);
+// Carica i pokemon all'avvio
+displayPokemons(selectedType);
