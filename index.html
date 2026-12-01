@@ -3,41 +3,97 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>Pokemon</title>
+    <title>Pokédex</title>
+    <link rel="icon" href="./img/pokeball.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💾</text></svg>"
-    />
-    <link
-      href="https://fonts.googleapis.com/css?family=Roboto:400,700|Roboto+Condensed:700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Condensed:wght@400;700&family=Roboto:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="./assets/style.css" />
   </head>
-  <body
-    class="m-0 p-0 font-['Roboto',sans-serif] bg-white text-[#333] overflow-x-hidden min-h-screen"
-  >
-    <section class="bg-[#DC0A2D] p-5 flex items-center gap-4 shadow-md">
-      <div class="flex items-center gap-4">
-        <img src="./img/pokeball.svg" alt="Pokemon" class="h-8" />
-        <span
-          class="text-white font-['Roboto_Condensed',sans-serif] text-xl md:text-2xl lg:text-3xl font-bold"
-          >Pokédex</span
-        >
-      </div>
-    </section>
+  <body class="min-h-screen text-[#222] font-['Roboto',sans-serif] overflow-x-hidden">
+    <main class="pokedex" aria-label="Pokédex">
+      <!-- ===== Metà sinistra: schermo principale ===== -->
+      <section class="pokedex-half pokedex-left">
+        <header class="pokedex-top">
+          <div class="lens" aria-hidden="true"><div class="lens-inner"></div></div>
+          <div class="flex gap-2" aria-hidden="true">
+            <span class="led led-red"></span>
+            <span class="led led-yellow"></span>
+            <span class="led led-green"></span>
+          </div>
+          <h1 class="ml-auto text-white font-['Roboto_Condensed',sans-serif] font-bold text-2xl tracking-wide drop-shadow">
+            Pokédex
+          </h1>
+        </header>
 
-    <div
-      class="flex flex-wrap justify-center gap-2 max-w-[400px] md:max-w-[600px] lg:max-w-[900px] xl:max-w-[1200px] mx-auto mt-8 px-5"
-      id="pokemon-types"
-    ></div>
+        <div class="screen-bezel">
+          <div class="bezel-dots" aria-hidden="true"><span></span><span></span></div>
+          <div class="screen" id="detail-screen" aria-live="polite">
+            <span class="screen-number" id="detail-number">#001</span>
+            <img id="detail-image" class="screen-image" alt="" />
+          </div>
+          <div class="flex items-center justify-between mt-3 px-1">
+            <span class="led led-red led-sm" id="speaker-led" aria-hidden="true"></span>
+            <div class="speaker" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
 
-    <div
-      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 md:gap-3 lg:gap-4 xl:gap-5 max-w-[400px] sm:max-w-[500px] md:max-w-[700px] lg:max-w-[900px] xl:max-w-[1200px] mx-auto mt-8 px-5 pb-10"
-      id="pokemon-container"
-    ></div>
+        <div class="controls">
+          <button class="round-btn" id="cry-btn" title="Verso del Pokémon" aria-label="Riproduci il verso">
+            ♪
+          </button>
+          <div class="flex-1 flex flex-col gap-3">
+            <div class="flex gap-2" aria-hidden="true">
+              <span class="pill pill-red"></span><span class="pill pill-blue"></span>
+            </div>
+            <div class="green-display" id="detail-name">—</div>
+          </div>
+          <div class="dpad" role="group" aria-label="Navigazione">
+            <button class="dpad-btn dpad-up" data-step="-1" aria-label="Precedente">▲</button>
+            <button class="dpad-btn dpad-left" data-step="-1" aria-label="Precedente">◀</button>
+            <span class="dpad-center" aria-hidden="true"></span>
+            <button class="dpad-btn dpad-right" data-step="1" aria-label="Successivo">▶</button>
+            <button class="dpad-btn dpad-down" data-step="1" aria-label="Successivo">▼</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="hinge" aria-hidden="true"></div>
+
+      <!-- ===== Metà destra: dati e lista ===== -->
+      <section class="pokedex-half pokedex-right">
+        <div class="info-screen" id="detail-info">
+          <div id="detail-types" class="flex gap-1.5 flex-wrap"></div>
+          <p id="detail-text" class="info-text">Seleziona un Pokémon…</p>
+          <dl class="grid grid-cols-2 gap-x-4 text-xs mt-2">
+            <div class="flex justify-between"><dt>Altezza</dt><dd id="detail-height">—</dd></div>
+            <div class="flex justify-between"><dt>Peso</dt><dd id="detail-weight">—</dd></div>
+          </dl>
+          <div id="detail-stats" class="stats"></div>
+        </div>
+
+        <label class="sr-only" for="search">Cerca Pokémon</label>
+        <input
+          id="search"
+          type="search"
+          class="search"
+          placeholder="Cerca per nome o numero…"
+          autocomplete="off"
+        />
+
+        <div class="flex flex-wrap gap-1.5" id="pokemon-types" role="group" aria-label="Filtra per tipo"></div>
+
+        <div class="list-screen">
+          <p class="text-xs text-white/70 mb-2" id="result-count"></p>
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2" id="pokemon-container"></div>
+        </div>
+      </section>
+    </main>
+
     <script src="./assets/scripts/pokemon-list.js"></script>
     <script src="./assets/scripts/appToDo.js"></script>
   </body>
